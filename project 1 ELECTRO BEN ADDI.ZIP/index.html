@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1d4ed8">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>Electro BENADDI | Premium Electronics Store Morocco</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .rtl {
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Color dots for variants selection */
+        .color-dot-active {
+            box-shadow: 0 0 0 2px rgb(59, 130, 246), 0 0 0 4px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 min-h-screen flex flex-col pb-16 md:pb-0">
+
+    <!-- Toast Notifications Area -->
+    <div id="toast-wrapper" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Admin Access Modal -->
+    <div id="admin-access-modal" class="fixed inset-0 hidden z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-gray-950 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-2xl p-6">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-xl font-black text-gray-900 dark:text-white">Admin Panel Passkey</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Enter the secret code to access the admin dashboard.</p>
+                </div>
+                <button onclick="hideAdminAccessModal()" class="text-gray-500 hover:text-gray-900 dark:hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="admin-passkey-input" type="password" placeholder="Enter passkey" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-brand-500" />
+            <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                <button onclick="verifyAdminAccess()" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white rounded-2xl px-4 py-3 text-sm font-bold transition-all">Submit Passkey</button>
+                <button onclick="hideAdminAccessModal()" class="w-full sm:w-auto bg-gray-100 dark:bg-gray-850 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-2xl px-4 py-3 text-sm font-bold transition-all">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Install Banner Simulation -->
+    <div id="pwa-banner" class="bg-brand-600 text-white py-2 px-4 text-xs md:text-sm text-center font-semibold flex justify-between items-center gap-2">
+        <span class="flex items-center gap-1">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span data-localize="pwa-text">Install Electro BENADDI on your homescreen for instant access!</span>
+        </span>
+        <div class="flex gap-2">
+            <button onclick="installMockPWA()" class="bg-white text-brand-600 px-3 py-1 rounded-md text-[11px] font-bold hover:bg-gray-100">Install</button>
+            <button onclick="dismissPWABanner()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+    </div>
+
+    <!-- Header / Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16 gap-4">
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="changeView('home')">
+                    <div class="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center shadow-lg">
+                        <span class="text-white font-extrabold text-xl">EB</span>
+                    </div>
+                    <span class="font-extrabold text-xl tracking-tight hidden sm:block">
+                        Electro<span class="text-brand-500">BENADDI</span>
+                    </span>
+                </div>
+
+                <!-- Live Search Bar -->
+                <div class="flex-1 max-w-lg relative">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="global-search-input"
+                            placeholder="Search products, categories, specs..." 
+                            class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm"
+                            oninput="handleLiveSearch(this.value)"
+                            onkeydown="if(event.key === 'Enter') executeSearch()"
+                        />
+                        <i data-lucide="search" class="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400"></i>
+                    </div>
+                    <!-- Live Suggestions Dropdown -->
+                    <div id="search-suggestions" class="absolute left-0 right-0 mt-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xl overflow-hidden hidden z-50"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-2 md:gap-4 shrink-0">
+                    <!-- Language Selection -->
+                    <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-gray-100 dark:bg-gray-800 border-none rounded-lg px-2 py-1.5 text-xs font-semibold focus:ring-2 focus:ring-brand-500 text-gray-700 dark:text-gray-300">
+                        <option value="en">EN</option>
+                        <option value="fr">FR</option>
+                        <option value="ar">AR</option>
+                    </select>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-750 transition-all">
+                        <i data-lucide="sun" id="sun-icon" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="moon" id="moon-icon" class="w-4 h-4 block dark:hidden"></i>
+                    </button>
+
+                    <!-- Compare List -->
+                    <button onclick="changeView('compare')" class="p-2 relative rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-750 transition-all hidden sm:block">
+                        <i data-lucide="git-compare" class="w-4 h-4"></i>
+                        <span id="compare-count" class="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full hidden">0</span>
+                    </button>
+
+                    <!-- Wishlist Button -->
+                    <button onclick="changeView('wishlist')" class="p-2 relative rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-750 transition-all">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                        <span id="wishlist-count" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full hidden">0</span>
+                    </button>
+
+                    <!-- Cart Button -->
+                    <button onclick="changeView('cart')" class="p-2 relative rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 hover:bg-brand-100 transition-all">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 w-4 h-4 bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full hidden">0</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- App Views Container -->
+    <main id="app-view-container" class="flex-1 animate-fade-in">
+        <!-- Views will be dynamically injected here -->
+    </main>
+
+    <!-- Mobile Quick Bottom bar -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-950/95 border-t border-gray-200 dark:border-gray-800 z-40 px-6 py-3 flex justify-between items-center pb-safe shadow-lg">
+        <button onclick="changeView('home')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold" data-localize="nav-home">Home</span>
+        </button>
+        <button onclick="changeView('shop')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+            <i data-lucide="grid" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold" data-localize="nav-shop">Catalog</span>
+        </button>
+        <button onclick="changeView('compare')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400 relative">
+            <i data-lucide="git-compare" class="w-5 h-5"></i>
+            <span id="mobile-compare-badge" class="absolute top-0 right-1 w-3.5 h-3.5 bg-yellow-500 text-white text-[8px] font-bold flex items-center justify-center rounded-full hidden">0</span>
+            <span class="text-[10px] font-semibold" data-localize="nav-compare">Compare</span>
+        </button>
+        <button onclick="changeView('cart')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400 relative">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            <span id="mobile-cart-badge" class="absolute top-0 right-1 w-3.5 h-3.5 bg-brand-600 text-white text-[8px] font-bold flex items-center justify-center rounded-full hidden">0</span>
+            <span class="text-[10px] font-semibold" data-localize="nav-cart">Cart</span>
+        </button>
+        <button onclick="openWhatsAppCheckout()" class="flex flex-col items-center gap-1 text-green-600 dark:text-green-500">
+            <i data-lucide="message-square" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold" data-localize="nav-checkout">WhatsApp</span>
+        </button>
+    </div>
+
+    <!-- Sticky Order Button for Mobile Product Page layout -->
+    <div id="sticky-wa-container" class="hidden md:hidden fixed bottom-14 left-0 right-0 px-4 py-2 bg-white/95 dark:bg-gray-950/95 border-t border-gray-200 dark:border-gray-800 z-30 flex gap-2">
+        <button id="sticky-wa-btn" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 text-sm shadow-md">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span data-localize="quick-wa">Order via WhatsApp</span>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-12 mt-12 border-t border-gray-800">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-extrabold text-lg">EB</span>
+                    </div>
+                    <span class="font-extrabold text-lg text-white">Electro<span class="text-brand-500">BENADDI</span></span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed" data-localize="footer-desc">
+                    High-quality physical electronic products delivered instantly with the convenience of secure WhatsApp processing across Morocco.
+                </p>
+                <div class="flex gap-3">
+                    <a href="#" class="p-2 bg-gray-800 rounded-full hover:bg-brand-600 hover:text-white text-gray-400 transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></a>
+                    <a href="#" class="p-2 bg-gray-800 rounded-full hover:bg-brand-600 hover:text-white text-gray-400 transition-all"><i data-lucide="camera" class="w-4 h-4"></i></a>
+                    <a href="#" class="p-2 bg-gray-800 rounded-full hover:bg-brand-600 hover:text-white text-gray-400 transition-all"><i data-lucide="phone" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h4 class="text-white font-bold text-sm tracking-wide" data-localize="foot-cat-title">Main Categories</h4>
+                <ul class="space-y-2 text-xs text-gray-400" id="footer-categories-list">
+                    <!-- Categories lists will be injected -->
+                </ul>
+            </div>
+
+            <div class="space-y-4">
+                <h4 class="text-white font-bold text-sm tracking-wide" data-localize="foot-support-title">Customer Support</h4>
+                <ul class="space-y-2 text-xs text-gray-400">
+                    <li class="flex items-center gap-2"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-green-500"></i> +212 663 844 784</li>
+                    <li class="flex items-center gap-2"><i data-lucide="shield" class="w-3.5 h-3.5 text-brand-500"></i> Official Morocco Warranty</li>
+                    <li class="flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-brand-500"></i> Cash on Delivery (COD)</li>
+                    <li class="flex items-center gap-2"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-brand-500"></i> Easy 7-Day Returns</li>
+                </ul>
+            </div>
+
+            <div class="space-y-4">
+                <h4 class="text-white font-bold text-sm tracking-wide" data-localize="foot-news-title">Stay Updated</h4>
+                <p class="text-xs text-gray-400" data-localize="foot-news-desc">Enter your email for announcements, flash promotions, and stock replenishment drop alerts.</p>
+                <div class="flex gap-2">
+                    <input type="email" id="footer-newsletter-email" placeholder="Your email..." class="bg-gray-800 text-white rounded-lg px-3 py-2 w-full text-xs outline-none focus:ring-1 focus:ring-brand-500" />
+                    <button onclick="subscribeNewsletter()" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition-all" data-localize="foot-news-btn">Join</button>
+                </div>
+                <div>
+                    <button onclick="requestAdminAccess()" class="text-[10px] text-gray-600 hover:text-gray-400 transition-all inline-flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Admin Panel Access
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 mt-8 pt-4 border-t border-gray-800 text-center text-[10px] text-gray-500">
+            &copy; 2026 Electro BENADDI. All products verified. Moroccan Dirham (MAD) transactions.
+        </div>
+    </footer>
+
+    <!-- JS Core Store App Logic -->
+    <script>
+        // --- MULTILINGUAL DICTIONARY ---
+        const LOCALIZATION = {
+            en: {
+                "pwa-text": "Install Electro BENADDI on your homescreen for instant access!",
+                "nav-home": "Home",
+                "nav-shop": "Catalog",
+                "nav-compare": "Compare",
+                "nav-cart": "Cart",
+                "nav-checkout": "WhatsApp",
+                "quick-wa": "Order via WhatsApp",
+                "footer-desc": "High-quality physical electronic products delivered instantly with the convenience of secure WhatsApp processing across Morocco.",
+                "foot-cat-title": "Main Categories",
+                "foot-support-title": "Customer Support",
+                "foot-news-title": "Stay Updated",
+                "foot-news-desc": "Enter your email for announcements, flash promotions, and stock replenishment drop alerts.",
+                "foot-news-btn": "Join",
+                "hero-badge": "Limited-Time Tech Deals",
+                "hero-heading": "Elite Hardware & Mobile Accessories",
+                "hero-p": "Showcasing premium smartphones, authentic audio peripherals, and durable fast chargers across Morocco.",
+                "hero-cta-1": "Shop All Electronics",
+                "hero-cta-2": "WhatsApp Support",
+                "trust-title-1": "100% Genuine Products",
+                "trust-desc-1": "Imported directly from official brand partners",
+                "trust-title-2": "Fast Shipping Morocco",
+                "trust-desc-2": "Secure local packaging & direct transit dispatch",
+                "trust-title-3": "Morocco Store Warranty",
+                "trust-desc-3": "Complete replacement guarantee on defects",
+                "category-sec-h": "Categories Library",
+                "category-sec-p": "Search products designed for your performance workspace",
+                "best-seller-sec-h": "Hot Best Sellers",
+                "best-seller-sec-p": "Top requested accessories in Morocco right now",
+                "new-arrival-sec-h": "New Arrivals Drop",
+                "new-arrival-sec-p": "Just arrived! Highly limited introductory stocks",
+                "why-choose-h": "Why Choose Electro BENADDI?",
+                "cart-title": "Shopping Cart",
+                "cart-total": "Order Total",
+                "compare-title": "Product Comparison",
+                "compare-subtitle": "Evaluate features of different products side-by-side",
+                "wishlist-title": "Saved Favorites",
+                "wishlist-empty": "You have no items in your saved list.",
+                "admin-title": "Store Admin Panel",
+                "admin-metrics": "Overall Store Metrics"
+            },
+            fr: {
+                "pwa-text": "Installez Electro BENADDI sur votre écran d'accueil pour un accès direct !",
+                "nav-home": "Accueil",
+                "nav-shop": "Catalogue",
+                "nav-compare": "Comparer",
+                "nav-cart": "Panier",
+                "nav-checkout": "WhatsApp",
+                "quick-wa": "Commander sur WhatsApp",
+                "footer-desc": "Produits électroniques physiques de haute qualité livrés instantanément via WhatsApp partout au Maroc.",
+                "foot-cat-title": "Catégories Principales",
+                "foot-support-title": "Support Client",
+                "foot-news-title": "Restez Informé",
+                "foot-news-desc": "Entrez votre e-mail pour recevoir les annonces, ventes flash et alertes de stock.",
+                "foot-news-btn": "Rejoindre",
+                "hero-badge": "Offres High-Tech Limitées",
+                "hero-heading": "Matériel d'Élite & Accessoires Mobiles",
+                "hero-p": "Découvrez des smartphones premium, des périphériques audio authentiques et des chargeurs rapides durables au Maroc.",
+                "hero-cta-1": "Tout le Catalogue",
+                "hero-cta-2": "Support WhatsApp",
+                "trust-title-1": "Produits 100% Authentiques",
+                "trust-desc-1": "Importés directement des partenaires officiels",
+                "trust-title-2": "Livraison Rapide Maroc",
+                "trust-desc-2": "Emballage sécurisé et expédition rapide",
+                "trust-title-3": "Garantie Officielle",
+                "trust-desc-3": "Garantie de remplacement complète sur les défauts",
+                "category-sec-h": "Bibliothèque de Catégories",
+                "category-sec-p": "Recherchez des produits conçus pour votre espace de travail",
+                "best-seller-sec-h": "Meilleures Ventes",
+                "best-seller-sec-p": "Les accessoires les plus demandés au Maroc actuellement",
+                "new-arrival-sec-h": "Nouveaux Arrivages",
+                "new-arrival-sec-p": "Vient d'arriver ! Stocks initiaux très limités",
+                "why-choose-h": "Pourquoi Choisir Electro BENADDI ?",
+                "cart-title": "Votre Panier",
+                "cart-total": "Total de la Commande",
+                "compare-title": "Comparateur de Produits",
+                "compare-subtitle": "Évaluez les fonctionnalités des produits côte à côte",
+                "wishlist-title": "Favoris Sauvegardés",
+                "wishlist-empty": "Aucun produit enregistré pour le moment.",
+                "admin-title": "Panel Administration",
+                "admin-metrics": "Indicateurs Globaux de la Boutique"
+            },
+            ar: {
+                "pwa-text": "ثبّت Electro BENADDI على الشاشة الرئيسية للوصول السريع!",
+                "nav-home": "الرئيسية",
+                "nav-shop": "الكتالوج",
+                "nav-compare": "مقارنة",
+                "nav-cart": "السلة",
+                "nav-checkout": "واتساب",
+                "quick-wa": "طلب عبر واتساب",
+                "footer-desc": "منتجات إلكترونية فيزيائية عالية الجودة تُسلم فوراً بسهولة عبر معالجة واتساب الآمنة في المغرب.",
+                "foot-cat-title": "الأقسام الرئيسية",
+                "foot-support-title": "دعم العملاء",
+                "foot-news-title": "ابق على اطلاع",
+                "foot-news-desc": "أدخل بريدك الإلكتروني للحصول على العروض الترويجية وتنبيهات توفر المنتجات.",
+                "foot-news-btn": "اشترك",
+                "hero-badge": "صفقات تقنية لفترة محدودة",
+                "hero-heading": "أجهزة نخبة وإكسسوارات هواتف",
+                "hero-p": "عرض هواتف ذكية ممتازة، ملحقات صوتية أصلية، وشواحن سريعة متينة في جميع أنحاء المغرب.",
+                "hero-cta-1": "تسوق كل الإلكترونيات",
+                "hero-cta-2": "الدعم عبر واتساب",
+                "trust-title-1": "منتجات أصلية 100%",
+                "trust-desc-1": "مستوردة مباشرة من شركاء العلامات التجارية الرسميين",
+                "trust-title-2": "توصيل سريع بالمغرب",
+                "trust-desc-2": "تغليف محلي آمن وإرسال ترانزيت مباشر",
+                "trust-title-3": "ضمان المتجر الرسمي",
+                "trust-desc-3": "ضمان استبدال كامل في حالة العيوب المصنعية",
+                "category-sec-h": "مكتبة الفئات",
+                "category-sec-p": "ابحث عن المنتجات المصممة لمساحة عملك",
+                "best-seller-sec-h": "الأكثر مبيعاً",
+                "best-seller-sec-p": "أكثر الملحقات طلباً في المغرب الآن",
+                "new-arrival-sec-h": "وصل حديثاً",
+                "new-arrival-sec-p": "وصلت للتو! مخزون تجريبي محدود للغاية",
+                "why-choose-h": "لماذا تختار Electro BENADDI؟",
+                "cart-title": "سلة المشتريات",
+                "cart-total": "مجموع الطلب",
+                "compare-title": "مقارنة المنتجات",
+                "compare-subtitle": "قارن مواصفات المنتجات المختلفة جنباً إلى جنب",
+                "wishlist-title": "المفضلة المحفوظة",
+                "wishlist-empty": "ليس لديك أي عناصر محفوظة.",
+                "admin-title": "لوحة إدارة المتجر",
+                "admin-metrics": "مقاييس المتجر العامة"
+            }
+        };
+
+        /*****************************************************************
+ * SUPABASE
+ *****************************************************************/
+
+const SUPABASE_URL =
+"https://qtuktctndombkwaqmdxy.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_xeYLDzUOZ-WdEB-jc5JsBA_L-jMGTmX";
+
+const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+        // --- DYNAMIC DATABASE (Products array can be edited in memory via Admin) ---
+        let PRODUCTS = [
+    
+            {
+                id: 1,
+                name: "Redmi Buds 6 Lite",
+                brand: "Xiaomi",
+                category: "Earbuds",
+                price: 249,
+                oldPrice: 299,
+                images: [
+                    "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1606220588913-b3aecb492021?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.8,
+                reviews: 124,
+                stock: "In Stock",
+                stockQty: 45,
+                badges: ["New Arrival", "Best Seller"],
+                description: "Experience premium active noise cancellation up to 40dB with comfortable ear-tips. Built with highly durable components and offering clear audio calling profiles.",
+                specs: { "Bluetooth": "5.3", "Battery Life": "38 Hours", "Charging": "USB-C", "Color": "Black", "Warranty": "12 Months" },
+                variants: { "Color": ["Black", "White"], "Warranty": ["12 Months", "24 Months"] }
+            },
+            {
+                id: 2,
+                name: "33W Fast Charger with Cable",
+                brand: "Xiaomi",
+                category: "Fast Chargers",
+                price: 149,
+                oldPrice: 199,
+                images: [
+                    "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1622445262465-2481c4574875?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.5,
+                reviews: 89,
+                stock: "Low Stock",
+                stockQty: 4,
+                badges: ["Limited Offer"],
+                description: "Official 33W rapid charging suite built with over-voltage and thermal safety components to protect your smartphone battery.",
+                specs: { "Output": "33W Max", "Ports": "USB-A to Type-C", "Cable Length": "1 Meter", "Warranty": "6 Months" },
+                variants: { "Cable Length": ["1 Meter", "2 Meters"] }
+            },
+            {
+                id: 3,
+                name: "Galaxy S24 Ultra Protective Case",
+                brand: "Samsung",
+                category: "Phone Cases",
+                price: 199,
+                oldPrice: null,
+                images: [
+                    "https://images.unsplash.com/photo-1603313011101-320f26a4f6f6?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1601972599720-36938d4ecd31?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.9,
+                reviews: 210,
+                stock: "In Stock",
+                stockQty: 80,
+                badges: [],
+                description: "Ergonomic protective silicone military-grade shock absorber case perfectly modeled for the modern Galaxy S24 Ultra layout.",
+                specs: { "Material": "Flexible Silicone", "Color": "Slate Grey", "Shock Resistance": "Yes", "Warranty": "No Warranty" },
+                variants: { "Color": ["Slate Grey", "Dark Blue", "Olive Green"] }
+            },
+            {
+                id: 4,
+                name: "Oraimo FreePods 4 Wireless",
+                brand: "Oraimo",
+                category: "Earbuds",
+                price: 349,
+                oldPrice: 399,
+                images: [
+                    "https://images.unsplash.com/photo-1588423771073-b8903fbb85b5?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.6,
+                reviews: 342,
+                stock: "In Stock",
+                stockQty: 25,
+                badges: ["Best Seller"],
+                description: "Incredible bass responses and app-customized equalizer profiles. Equipped with environment noise cancelling microphones for phone conversations.",
+                specs: { "Bluetooth": "5.4", "Battery Life": "40 Hours", "ANC": "Yes", "Warranty": "12 Months" },
+                variants: { "Color": ["Matte Black", "Pure White"] }
+            },
+            {
+                id: 5,
+                name: "Anker PowerCore PD 10000mAh",
+                brand: "Anker",
+                category: "Power Banks",
+                price: 299,
+                oldPrice: 349,
+                images: [
+                    "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.9,
+                reviews: 512,
+                stock: "Out of Stock",
+                stockQty: 0,
+                badges: [],
+                description: "Compact and robust fast charging power bank equipped with Anker PowerIQ delivery technologies to safely boost multiple connected items.",
+                specs: { "Capacity": "10000mAh", "Output Ports": "USB-C, USB-A", "Weight": "212g", "Warranty": "18 Months" },
+                variants: { "Capacity": ["10000mAh", "20000mAh"] }
+            },
+            {
+                id: 6,
+                name: "Oraimo Bluetooth Speaker Pro",
+                brand: "Oraimo",
+                category: "Bluetooth Speakers",
+                price: 499,
+                oldPrice: 599,
+                images: [
+                    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80"
+                ],
+                rating: 4.7,
+                reviews: 156,
+                stock: "In Stock",
+                stockQty: 12,
+                badges: ["New Arrival"],
+                description: "Fill any indoor or outdoor environment with immersive, heavy-bass dual audio projection. Built-in dynamic lights synchronize with active beats.",
+                specs: { "Output Power": "20W", "Bluetooth": "5.3", "Battery Life": "12 Hours", "Waterproof": "IPX6", "Warranty": "12 Months" },
+                variants: { "Color": ["Black", "Midnight Blue"] }
+            }
+        ];
+
+        const CATEGORIES_DATA = [
+            { name: "Smartphones", icon: "smartphone" },
+            { name: "Earbuds", icon: "headphones" },
+            { name: "Smart Watches", icon: "watch" },
+            { name: "Bluetooth Speakers", icon: "volume-2" },
+            { name: "Fast Chargers", icon: "zap" },
+            { name: "Power Banks", icon: "battery" },
+            { name: "Phone Cases", icon: "shield" }
+        ];
+
+        const TRUST_BADGES = [
+            { icon: "check-circle", title: "100% Original Products" },
+            { icon: "truck", title: "Fast Delivery Across Morocco" },
+            { icon: "shield", title: "Official Warranty" },
+            { icon: "message-circle", title: "WhatsApp Support" },
+            { icon: "credit-card", title: "Secure Payments" },
+            { icon: "refresh-cw", title: "Easy Returns" }
+        ];
+
+        // --- GLOBAL APP STATES ---
+        const ADMIN_PASSKEY = 'yassine_admin';
+        let currentLang = 'en';
+        let currentTheme = 'light';
+        let activeView = 'home';
+        let activeProductId = null;
+        let cart = [];
+        let wishlist = [];
+        let compareList = [];
+        let activeSearchQuery = "";
+        
+        // Product Page selected options temp state
+        let selectedProductVariantOpts = {};
+        let activeProductGalleryIndex = 0;
+        let adminEditingProductId = null;
+
+        // Shop filters state
+        let shopCategoryFilter = "All";
+        let shopPriceFilter = 1000;
+        let shopSortOption = "popularity";
+
+        // --- THEME ENGINE ---
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            if (currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            const sun = document.getElementById('sun-icon');
+            const moon = document.getElementById('moon-icon');
+            if (currentTheme === 'dark') {
+                sun.classList.remove('hidden');
+                moon.classList.add('hidden');
+            } else {
+                sun.classList.add('hidden');
+                moon.classList.remove('hidden');
+            }
+        }
+
+        // --- LOCALIZATION ENGINE ---
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-select').value = lang;
+            if (lang === 'ar') {
+                document.body.classList.add('rtl');
+                document.body.dir = "rtl";
+            } else {
+                document.body.classList.remove('rtl');
+                document.body.dir = "ltr";
+            }
+            localizeElements();
+            renderCurrentView();
+        }
+
+        function localizeElements() {
+            document.querySelectorAll('[data-localize]').forEach(el => {
+                const key = el.getAttribute('data-localize');
+                if (LOCALIZATION[currentLang] && LOCALIZATION[currentLang][key]) {
+                    if (el.tagName === 'INPUT') {
+                        el.placeholder = LOCALIZATION[currentLang][key];
+                    } else {
+                        el.textContent = LOCALIZATION[currentLang][key];
+                    }
+                }
+            });
+        }
+
+        // --- NOTIFICATIONS WRAPPER ---
+        function showNotification(message, type = "success") {
+            const container = document.getElementById('toast-wrapper');
+            const toast = document.createElement('div');
+            toast.className = "flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-900 border text-xs md:text-sm font-semibold rounded-xl shadow-xl pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 animate-fade-in";
+            
+            let colorClass = "border-green-200 text-green-700 dark:border-green-900 dark:text-green-400";
+            let icon = "check";
+            
+            if (type === "error") {
+                colorClass = "border-red-200 text-red-700 dark:border-red-900 dark:text-red-400";
+                icon = "alert-triangle";
+            } else if (type === "info") {
+                colorClass = "border-blue-200 text-blue-700 dark:border-blue-900 dark:text-blue-400";
+                icon = "info";
+            }
+
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-4 h-4 flex-shrink-0"></i>
+                <span>${message}</span>
+            `;
+            toast.className += " " + colorClass;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- PWA INTERACTION ---
+        function dismissPWABanner() {
+            document.getElementById('pwa-banner').style.display = 'none';
+        }
+
+        function installMockPWA() {
+            showNotification("Installing Electro BENADDI on your desktop/mobile environment...", "info");
+            setTimeout(() => {
+                showNotification("Success! Electro BENADDI is now running as a Progressive Web App.");
+                dismissPWABanner();
+            }, 1500);
+        }
+
+        // --- FOOTER DYNAMIC POPULATION ---
+        function initFooterCategories() {
+            const list = document.getElementById('footer-categories-list');
+            list.innerHTML = "";
+            CATEGORIES_DATA.slice(0, 5).forEach(cat => {
+                const li = document.createElement('li');
+                li.className = "hover:text-brand-500 cursor-pointer transition-all";
+                li.textContent = cat.name;
+                li.onclick = () => {
+                    shopCategoryFilter = cat.name;
+                    changeView('shop');
+                };
+                list.appendChild(li);
+            });
+        }
+
+        // --- NEWSLETTER ---
+        function subscribeNewsletter() {
+            const input = document.getElementById('footer-newsletter-email');
+            if (input.value.trim() !== "") {
+                showNotification("Thank you for joining our electronics inventory drop alert list!", "success");
+                input.value = "";
+            } else {
+                showNotification("Please enter a valid email address.", "error");
+            }
+        }
+
+        // --- ROUTING / VIEW SWITCHER ---
+        function changeView(viewName, productId = null) {
+            activeView = viewName;
+            if (productId) {
+                activeProductId = productId;
+                // reset temp option selecting configuration
+                const productObj = PRODUCTS.find(p => p.id === productId);
+                if (productObj) {
+                    selectedProductVariantOpts = {};
+                    if (productObj.variants) {
+                        Object.entries(productObj.variants).forEach(([k, arr]) => {
+                            selectedProductVariantOpts[k] = arr[0];
+                        });
+                    }
+                    activeProductGalleryIndex = 0;
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderCurrentView();
+            updateAllCountersAndBadges();
+            
+            // Toggle WhatsApp sticky button logic for mobile details view
+            const stickyBtn = document.getElementById('sticky-wa-container');
+            if (activeView === 'product' && productId) {
+                stickyBtn.classList.remove('hidden');
+                document.getElementById('sticky-wa-btn').onclick = () => {
+                    quickWhatsAppMessage(productId);
+                };
+            } else {
+                stickyBtn.classList.add('hidden');
+            }
+        }
+
+        // --- RE-RENDER ENTIRE VIEW DOM ---
+        function renderCurrentView() {
+            const container = document.getElementById('app-view-container');
+            container.innerHTML = "";
+
+            if (activeView === 'home') {
+                container.innerHTML = getHomeMarkup();
+            } else if (activeView === 'shop') {
+                container.innerHTML = getShopMarkup();
+            } else if (activeView === 'product') {
+                container.innerHTML = getProductDetailMarkup();
+            } else if (activeView === 'cart') {
+                container.innerHTML = getCartMarkup();
+            } else if (activeView === 'wishlist') {
+                container.innerHTML = getWishlistMarkup();
+            } else if (activeView === 'compare') {
+                container.innerHTML = getCompareMarkup();
+            } else if (activeView === 'admin') {
+                container.innerHTML = getAdminMarkup();
+            }
+
+            lucide.createIcons();
+            localizeElements();
+        }
+
+        // --- COUNTER / BADGE UPDATES ---
+        function updateAllCountersAndBadges() {
+            const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const wishlistItemsCount = wishlist.length;
+            const compareItemsCount = compareList.length;
+
+            const updateBadge = (id, count) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (count > 0) {
+                        el.textContent = count;
+                        el.classList.remove('hidden');
+                        el.classList.add('flex');
+                    } else {
+                        el.classList.add('hidden');
+                        el.classList.remove('flex');
+                    }
+                }
+            };
+
+            updateBadge('cart-count', cartItemsCount);
+            updateBadge('mobile-cart-badge', cartItemsCount);
+            
+            updateBadge('wishlist-count', wishlistItemsCount);
+            
+            updateBadge('compare-count', compareItemsCount);
+            updateBadge('mobile-compare-badge', compareItemsCount);
+        }
+
+        // --- LIVE SEARCH LOGIC ---
+        function handleLiveSearch(val) {
+            const suggestionsBox = document.getElementById('search-suggestions');
+            const q = val.trim().toLowerCase();
+            if (q.length === 0) {
+                suggestionsBox.classList.add('hidden');
+                return;
+            }
+
+            const matches = PRODUCTS.filter(p => 
+                p.name.toLowerCase().includes(q) || 
+                p.brand.toLowerCase().includes(q) || 
+                p.category.toLowerCase().includes(q)
+            ).slice(0, 5);
+
+            if (matches.length === 0) {
+                suggestionsBox.innerHTML = `
+                    <div class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 font-medium">No instant matches found... Press Enter to search anyway.</div>
+                `;
+            } else {
+                suggestionsBox.innerHTML = "";
+                matches.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = "flex items-center gap-3 px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer border-b border-gray-100 dark:border-gray-800 last:border-b-0";
+                    row.onclick = () => {
+                        suggestionsBox.classList.add('hidden');
+                        document.getElementById('global-search-input').value = "";
+                        changeView('product', item.id);
+                    };
+                    row.innerHTML = `
+                        <img src="${item.images[0]}" alt="" class="w-8 h-8 rounded object-cover flex-shrink-0" />
+                        <div>
+                            <div class="text-xs font-bold text-gray-900 dark:text-white">${item.name}</div>
+                            <div class="text-[10px] text-gray-400 font-semibold">${item.brand} • ${item.price} MAD</div>
+                        </div>
+                    `;
+                    suggestionsBox.appendChild(row);
+                });
+            }
+            suggestionsBox.classList.remove('hidden');
+        }
+
+        function executeSearch() {
+            const input = document.getElementById('global-search-input');
+            activeSearchQuery = input.value.trim();
+            input.value = "";
+            document.getElementById('search-suggestions').classList.add('hidden');
+            changeView('shop');
+        }
+
+        // --- CART OPERATIONS ---
+        function handleAddToCart(productId, qty = 1, options = {}) {
+            const prodObj = PRODUCTS.find(p => p.id === productId);
+            if (!prodObj) return;
+
+            if (prodObj.stock === "Out of Stock" || prodObj.stockQty <= 0) {
+                showNotification("Sorry! This hardware drop is currently out of stock.", "error");
+                return;
+            }
+
+            // check if already in cart
+            const existingItem = cart.find(item => item.id === productId && JSON.stringify(item.selectedOptions) === JSON.stringify(options));
+            if (existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({
+                    ...prodObj,
+                    quantity: qty,
+                    selectedOptions: { ...options }
+                });
+            }
+
+            showNotification(`${qty}x ${prodObj.name} added to cart!`);
+            updateAllCountersAndBadges();
+            renderCurrentView();
+        }
+
+        // --- QUANTITY ADJUSTMENTS IN CART ---
+        function changeCartQty(index, amt) {
+            cart[index].quantity += amt;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+                showNotification("Item removed from your shopping cart.", "info");
+            }
+            updateAllCountersAndBadges();
+            renderCurrentView();
+        }
+
+        function deleteCartItem(index) {
+            cart.splice(index, 1);
+            showNotification("Item removed from your shopping cart.", "info");
+            updateAllCountersAndBadges();
+            renderCurrentView();
+        }
+
+        // --- WISHLIST OPERATIONS ---
+        function handleToggleWishlist(productId) {
+            const prodObj = PRODUCTS.find(p => p.id === productId);
+            if (!prodObj) return;
+
+            const existingIdx = wishlist.findIndex(item => item.id === productId);
+            if (existingIdx > -1) {
+                wishlist.splice(existingIdx, 1);
+                showNotification("Removed from Saved Favorites.", "info");
+            } else {
+                wishlist.push(prodObj);
+                showNotification("Added to Saved Favorites!", "success");
+            }
+            updateAllCountersAndBadges();
+            renderCurrentView();
+        }
+
+        // --- COMPARE OPERATIONS ---
+        function handleToggleCompare(productId) {
+            const prodObj = PRODUCTS.find(p => p.id === productId);
+            if (!prodObj) return;
+
+            const existingIdx = compareList.findIndex(item => item.id === productId);
+            if (existingIdx > -1) {
+                compareList.splice(existingIdx, 1);
+                showNotification("Removed from Product Comparison List.", "info");
+            } else {
+                if (compareList.length >= 3) {
+                    showNotification("You can compare up to 3 models side-by-side.", "error");
+                    return;
+                }
+                compareList.push(prodObj);
+                showNotification("Added to Comparison List! Click on Compare to evaluate.", "success");
+            }
+            updateAllCountersAndBadges();
+            renderCurrentView();
+        }
+
+        // --- WHATSAPP MESSAGING FLOWS ---
+        function openWhatsAppCheckout() {
+            if (cart.length === 0) {
+                showNotification("Your shopping cart is empty.", "error");
+                return;
+            }
+
+            let text = "Hello Electro BENADDI,\n\nI would like to order:\n\n";
+            cart.forEach(item => {
+                let optsString = "";
+                if (item.selectedOptions && Object.keys(item.selectedOptions).length > 0) {
+                    optsString = ` (${Object.entries(item.selectedOptions).map(([k, v]) => `${k}: ${v}`).join(', ')})`;
+                }
+                text += `• ${item.name}${optsString} × ${item.quantity}\n`;
+            });
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            text += `\nTotal: ${total} MAD\n\n`;
+            text += "My name:\nMy address:\nMy phone:";
+
+            const encoded = encodeURIComponent(text);
+            window.open(`https://wa.me/212663844784?text=${encoded}`, '_blank');
+        }
+
+        function quickWhatsAppMessage(productId) {
+            const prodObj = PRODUCTS.find(p => p.id === productId);
+            if (!prodObj) return;
+
+            let optsString = "";
+            if (Object.keys(selectedProductVariantOpts).length > 0) {
+                optsString = ` (${Object.entries(selectedProductVariantOpts).map(([k, v]) => `${k}: ${v}`).join(', ')})`;
+            }
+
+            const text = `Hello Electro BENADDI,\n\nI want to quickly order:\n• ${prodObj.name}${optsString} × 1\n\nTotal: ${prodObj.price} MAD\n\nMy name:\nMy address:\nMy phone:`;
+            const encoded = encodeURIComponent(text);
+            window.open(`https://wa.me/212663844784?text=${encoded}`, '_blank');
+        }
+
+        // --- MARKUP CREATION FUNCTIONS ---
+
+        // HTML Product card helper (Renders uniform grid cards)
+        function getProductCardHTML(prod) {
+            const isWishlisted = wishlist.some(item => item.id === prod.id);
+            const isCompared = compareList.some(item => item.id === prod.id);
+            const discountPercent = prod.oldPrice ? Math.round(((prod.oldPrice - prod.price) / prod.oldPrice) * 100) : 0;
+            const isOutOfStock = prod.stock === "Out of Stock";
+
+            let badgeElements = "";
+            prod.badges.forEach(b => {
+                badgeElements += `<span class="bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">${b}</span>`;
+            });
+
+            return `
+                <div class="group bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-100 dark:border-gray-800/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col h-full relative overflow-hidden">
+                    
+                    <!-- Labels / Badges -->
+                    <div class="absolute top-3 left-3 z-10 flex flex-col gap-1">
+                        ${discountPercent > 0 ? `<span class="bg-red-500 text-white text-[9px] font-bold px-2 py-0.5 rounded">-${discountPercent}%</span>` : ''}
+                        ${badgeElements}
+                    </div>
+
+                    <!-- Actions overlays -->
+                    <div class="absolute top-3 right-3 z-10 flex flex-col gap-1">
+                        <button onclick="handleToggleWishlist(${prod.id})" class="p-2 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-500 hover:text-red-500 hover:scale-105 shadow-sm transition-all">
+                            <i data-lucide="heart" class="w-4 h-4 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}"></i>
+                        </button>
+                        <button onclick="handleToggleCompare(${prod.id})" class="p-2 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-500 hover:text-yellow-500 hover:scale-105 shadow-sm transition-all">
+                            <i data-lucide="git-compare" class="w-4 h-4 ${isCompared ? 'text-yellow-500' : ''}"></i>
+                        </button>
+                    </div>
+
+                    <!-- Hover Swapping Image area -->
+                    <div onclick="changeView('product', ${prod.id})" class="relative w-full aspect-square mb-4 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-800 cursor-pointer">
+                        <img src="${prod.images[0]}" alt="${prod.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        ${prod.images[1] ? `
+                            <img src="${prod.images[1]}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        ` : ''}
+                    </div>
+
+                    <!-- Meta Information -->
+                    <div onclick="changeView('product', ${prod.id})" class="flex-1 flex flex-col cursor-pointer">
+                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">${prod.brand}</span>
+                        <h3 class="font-extrabold text-sm text-gray-900 dark:text-white leading-snug line-clamp-2 hover:text-brand-500 transition-colors mb-2">${prod.name}</h3>
+                        
+                        <!-- Star ratings -->
+                        <div class="flex items-center gap-1 mb-3">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-yellow-400 text-yellow-400"></i>
+                            <span class="text-xs font-bold text-gray-700 dark:text-gray-300">${prod.rating}</span>
+                            <span class="text-[10px] text-gray-400">(${prod.reviews} reviews)</span>
+                        </div>
+
+                        <!-- Price grid -->
+                        <div class="mt-auto pt-2 flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-base font-black text-brand-600 dark:text-brand-500">${prod.price} MAD</span>
+                                    ${prod.oldPrice ? `<span class="text-xs text-gray-400 line-through font-semibold">${prod.oldPrice} MAD</span>` : ''}
+                                </div>
+                                <span class="text-[10px] font-bold ${prod.stock === 'In Stock' ? 'text-green-500' : prod.stock === 'Low Stock' ? 'text-orange-500' : 'text-red-500'}">
+                                    ● ${prod.stock}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action trigger -->
+                    <div class="mt-4 pt-2 border-t border-gray-100 dark:border-gray-800 flex gap-2">
+                        <button onclick="changeView('product', ${prod.id})" class="flex-1 py-2 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">Quick View</button>
+                        <button 
+                            onclick="handleAddToCart(${prod.id})" 
+                            ${isOutOfStock ? 'disabled' : ''}
+                            class="p-2.5 rounded-xl ${isOutOfStock ? 'bg-gray-100 dark:bg-gray-800 text-gray-400' : 'bg-brand-600 hover:bg-brand-700 text-white'} flex items-center justify-center transition-all"
+                        >
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        // --- VIEW 1: HOME PAGE ---
+        function getHomeMarkup() {
+            // Generate Trust badge rows
+            let trustRows = "";
+            TRUST_BADGES.slice(0, 3).forEach((badge, idx) => {
+                trustRows += `
+                    <div class="flex gap-4 items-start p-6 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-850 rounded-2xl hover:shadow-sm transition-all">
+                        <div class="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400">
+                            <i data-lucide="${badge.icon}" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-gray-900 dark:text-white" data-localize="trust-title-${idx+1}">${LOCALIZATION[currentLang]["trust-title-"+(idx+1)]}</h4>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" data-localize="trust-desc-${idx+1}">${LOCALIZATION[currentLang]["trust-desc-"+(idx+1)]}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Grid Categories list
+            let catGrid = "";
+            CATEGORIES_DATA.forEach(cat => {
+                catGrid += `
+                    <div onclick="shopCategoryFilter='${cat.name}'; changeView('shop');" class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800/80 p-5 rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-brand-500 hover:shadow-md transition-all group">
+                        <div class="w-14 h-14 bg-gray-50 dark:bg-gray-850 rounded-full flex items-center justify-center group-hover:scale-105 group-hover:bg-brand-50 dark:group-hover:bg-brand-950/40 transition-all">
+                            <i data-lucide="${cat.icon}" class="w-6 h-6 text-gray-600 dark:text-gray-300 group-hover:text-brand-600"></i>
+                        </div>
+                        <span class="text-xs font-bold text-gray-800 dark:text-gray-200">${cat.name}</span>
+                    </div>
+                `;
+            });
+
+            // Best seller list
+            let bestSellersList = "";
+            PRODUCTS.slice(0, 4).forEach(prod => {
+                bestSellersList += getProductCardHTML(prod);
+            });
+
+            // New Arrivals list
+            let newArrivalsList = "";
+            PRODUCTS.filter(p => p.badges.includes("New Arrival")).forEach(prod => {
+                newArrivalsList += getProductCardHTML(prod);
+            });
+
+            return `
+                <div class="animate-fade-in">
+                    <!-- Hero Section -->
+                    <section class="relative bg-gradient-to-r from-brand-900 to-indigo-900 text-white overflow-hidden py-20 md:py-28">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1500&q=80')] opacity-15 mix-blend-overlay bg-cover bg-center"></div>
+                        <div class="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+                            <div class="md:w-3/5 space-y-6">
+                                <span class="bg-brand-600 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full" data-localize="hero-badge">Limited-Time Tech Deals</span>
+                                <h1 class="text-3xl md:text-5xl font-black leading-tight" data-localize="hero-heading">
+                                    Elite Hardware & Mobile Accessories
+                                </h1>
+                                <p class="text-sm md:text-base text-gray-300 leading-relaxed max-w-lg" data-localize="hero-p">
+                                    Showcasing premium smartphones, authentic audio peripherals, and durable fast chargers across Morocco.
+                                </p>
+                                <div class="flex gap-4 pt-4">
+                                    <button onclick="changeView('shop')" class="bg-white text-brand-900 px-6 py-3 rounded-full font-bold text-sm hover:bg-gray-100 transition-all shadow-lg" data-localize="hero-cta-1">Shop All Electronics</button>
+                                    <a href="https://wa.me/212663844784" target="_blank" class="bg-transparent border border-white/40 hover:bg-white/10 text-white px-6 py-3 rounded-full font-bold text-sm transition-all" data-localize="hero-cta-2">WhatsApp Support</a>
+                                </div>
+                            </div>
+                            <!-- Side Featured promotion card -->
+                            <div class="md:w-2/5 w-full bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden">
+                                <span class="absolute top-3 right-3 bg-red-500 text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded">Hot Deal</span>
+                                <p class="text-[10px] text-brand-100 font-bold uppercase tracking-wider mb-1">Recommended Accessory</p>
+                                <h3 class="text-xl font-extrabold text-white leading-snug mb-2">Redmi Buds 6 Lite</h3>
+                                <div class="w-full aspect-video rounded-xl bg-gray-950/40 overflow-hidden mb-4 border border-white/5">
+                                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80" alt="" class="w-full h-full object-cover" />
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span class="text-lg font-black text-white">249 MAD</span>
+                                        <span class="text-xs text-gray-300 line-through pl-1.5">299 MAD</span>
+                                    </div>
+                                    <button onclick="changeView('product', 1)" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">Order Now</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Trust Badges Block -->
+                    <section class="py-12 bg-white dark:bg-gray-950 border-b border-gray-100 dark:border-gray-900">
+                        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                            ${trustRows}
+                        </div>
+                    </section>
+
+                    <!-- Category Library Grid -->
+                    <section class="py-16 container mx-auto px-4">
+                        <div class="text-center max-w-lg mx-auto mb-10">
+                            <h2 class="text-2xl md:text-3xl font-black mb-2" data-localize="category-sec-h">Categories Library</h2>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 font-medium" data-localize="category-sec-p">Search products designed for your performance workspace</p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                            ${catGrid}
+                        </div>
+                    </section>
+
+                    <!-- Best Sellers Grid -->
+                    <section class="py-16 bg-gray-50 dark:bg-gray-950/40">
+                        <div class="container mx-auto px-4">
+                            <div class="mb-10 flex justify-between items-end">
+                                <div>
+                                    <h2 class="text-2xl font-black text-gray-900 dark:text-white" data-localize="best-seller-sec-h">Hot Best Sellers</h2>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium mt-1" data-localize="best-seller-sec-p">Top requested accessories in Morocco right now</p>
+                                </div>
+                                <button onclick="shopCategoryFilter='All'; changeView('shop');" class="text-xs font-bold text-brand-600 hover:underline">View All</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                ${bestSellersList}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- New Arrivals Dropped Section -->
+                    <section class="py-16 container mx-auto px-4">
+                        <div class="mb-10 flex justify-between items-end">
+                            <div>
+                                <h2 class="text-2xl font-black text-gray-900 dark:text-white" data-localize="new-arrival-sec-h">New Arrivals Drop</h2>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 font-medium mt-1" data-localize="new-arrival-sec-p">Just arrived! Highly limited introductory stocks</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            ${newArrivalsList.length > 0 ? newArrivalsList : '<p class="text-xs text-gray-500">More coming soon!</p>'}
+                        </div>
+                    </section>
+
+                    <!-- Interactive Morocco Store Map Placeholder & Trust badge Section -->
+                    <section class="py-16 bg-gray-50 dark:bg-gray-950/40 border-t border-b border-gray-100 dark:border-gray-900">
+                        <div class="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                            <div class="space-y-6">
+                                <h2 class="text-3xl font-black text-gray-900 dark:text-white" data-localize="why-choose-h">Why Choose Electro BENADDI?</h2>
+                                <p class="text-sm text-gray-500 leading-relaxed">
+                                    Electro BENADDI is an official electronics retailer providing high-tech, verified hardware to users across Marrakesh and Morocco. Enjoy instant delivery options, transparent cash transactions, and post-purchase warranties.
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800">
+                                        <h4 class="font-extrabold text-sm text-brand-600 mb-1">🚚 High Speed Dispatch</h4>
+                                        <p class="text-xs text-gray-400">Guaranteed packaging safely checked and tracked instantly.</p>
+                                    </div>
+                                    <div class="p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800">
+                                        <h4 class="font-extrabold text-sm text-brand-600 mb-1">🛡️ Official Repair Backings</h4>
+                                        <p class="text-xs text-gray-400">Manufacturer warranties supported via official hubs.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-xl h-80 relative bg-gray-200 dark:bg-gray-900">
+                                <!-- Simulated interactive store map -->
+                                <div class="absolute inset-0 bg-cover bg-center bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1000&q=80')]"></div>
+                                <div class="absolute inset-0 bg-gray-950/50 flex flex-col items-center justify-center p-6 text-center text-white">
+                                    <i data-lucide="map-pin" class="w-8 h-8 text-red-500 animate-bounce mb-3"></i>
+                                    <h4 class="font-black text-lg">Electro BENADDI Hub</h4>
+                                    <p class="text-xs text-gray-300 mt-1 max-w-xs">Marrakesh City Center, Morocco. Click for physical directions, appointments or local pickups.</p>
+                                    <a href="https://wa.me/212663844784" target="_blank" class="mt-4 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-2">
+                                        <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Pin Location via WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        // --- VIEW 2: SHOP ALL / CATALOG PAGE ---
+        function getShopMarkup() {
+            // Apply filtering logic locally from global variables
+            let filtered = PRODUCTS;
+
+            if (shopCategoryFilter !== "All") {
+                filtered = filtered.filter(p => p.category === shopCategoryFilter);
+            }
+
+            if (activeSearchQuery !== "") {
+                const query = activeSearchQuery.toLowerCase();
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    p.brand.toLowerCase().includes(query) ||
+                    p.category.toLowerCase().includes(query)
+                );
+            }
+
+            // apply mock slider filter
+            filtered = filtered.filter(p => p.price <= shopPriceFilter);
+
+            // sorting
+            if (shopSortOption === "lowest") {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (shopSortOption === "highest") {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (shopSortOption === "rating") {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else {
+                // popularity default (by reviews count)
+                filtered.sort((a, b) => b.reviews - a.reviews);
+            }
+
+            let categoryFilterButtons = "";
+            const categoriesOptions = ["All", ...new Set(PRODUCTS.map(p => p.category))];
+            categoriesOptions.forEach(cat => {
+                const isActive = shopCategoryFilter === cat;
+                categoryFilterButtons += `
+                    <button 
+                        onclick="shopCategoryFilter='${cat}'; renderCurrentView();"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between ${isActive ? 'bg-brand-600 text-white' : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'}"
+                    >
+                        <span>${cat}</span>
+                        ${isActive ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </button>
+                `;
+            });
+
+            let productsGridHTML = "";
+            if (filtered.length > 0) {
+                filtered.forEach(prod => {
+                    productsGridHTML += getProductCardHTML(prod);
+                });
+            } else {
+                productsGridHTML = `
+                    <div class="col-span-full py-20 text-center bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-8">
+                        <i data-lucide="search-x" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">No products fit your specific filters</h3>
+                        <p class="text-xs text-gray-500">Try adjusting the pricing bracket or changing your categorization query.</p>
+                        <button onclick="shopCategoryFilter='All'; shopPriceFilter=1000; activeSearchQuery=''; renderCurrentView();" class="mt-4 text-xs font-bold text-brand-600 hover:underline">Reset Filters</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    <!-- Top section summary info -->
+                    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white">Hardware Catalog</h1>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Showing ${filtered.length} products with filter constraints</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">Sort:</span>
+                            <select onchange="shopSortOption=this.value; renderCurrentView();" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-xs font-bold rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-brand-500">
+                                <option value="popularity" ${shopSortOption === 'popularity' ? 'selected' : ''}>Most Popular</option>
+                                <option value="lowest" ${shopSortOption === 'lowest' ? 'selected' : ''}>Lowest Price</option>
+                                <option value="highest" ${shopSortOption === 'highest' ? 'selected' : ''}>Highest Price</option>
+                                <option value="rating" ${shopSortOption === 'rating' ? 'selected' : ''}>Highest Rated</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                        
+                        <!-- Side filter panel -->
+                        <div class="lg:col-span-1 space-y-6">
+                            <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6 rounded-2xl space-y-6">
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Categories</h4>
+                                    <div class="flex flex-col gap-2">
+                                        ${categoryFilterButtons}
+                                    </div>
+                                </div>
+
+                                <div class="pt-6 border-t border-gray-100 dark:border-gray-800">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Max Price</span>
+                                        <span class="text-xs font-bold text-brand-600">${shopPriceFilter} MAD</span>
+                                    </div>
+                                    <input 
+                                        type="range" 
+                                        min="100" 
+                                        max="1000" 
+                                        step="50" 
+                                        value="${shopPriceFilter}" 
+                                        oninput="shopPriceFilter=this.value; renderCurrentView();"
+                                        class="w-full accent-brand-600" 
+                                    />
+                                    <div class="flex justify-between text-[10px] text-gray-400 mt-1">
+                                        <span>100 MAD</span>
+                                        <span>1000 MAD</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Grid column -->
+                        <div class="lg:col-span-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                                ${productsGridHTML}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 3: PRODUCT DETAIL PAGE ---
+        function getProductDetailMarkup() {
+            const prod = PRODUCTS.find(p => p.id === activeProductId);
+            if (!prod) return `<div class="p-8 text-center text-xs text-gray-500">Product not found.</div>`;
+
+            const isWishlisted = wishlist.some(item => item.id === prod.id);
+            const discountPercent = prod.oldPrice ? Math.round(((prod.oldPrice - prod.price) / prod.oldPrice) * 100) : 0;
+            const isOutOfStock = prod.stock === "Out of Stock";
+
+            // Small thumbnails list
+            let thumbs = "";
+            prod.images.forEach((img, idx) => {
+                const isActive = idx === activeProductGalleryIndex;
+                thumbs += `
+                    <button onclick="activeProductGalleryIndex=${idx}; renderCurrentView();" class="w-16 h-16 rounded-xl overflow-hidden border-2 bg-gray-50 dark:bg-gray-800 flex-shrink-0 transition-all ${isActive ? 'border-brand-500 scale-105' : 'border-transparent opacity-80'}">
+                        <img src="${img}" alt="" class="w-full h-full object-cover" />
+                    </button>
+                `;
+            });
+
+            // Color Swatches Selection
+            let swatches = "";
+            if (prod.variants && prod.variants["Color"]) {
+                prod.variants["Color"].forEach(color => {
+                    const isSelected = selectedProductVariantOpts["Color"] === color;
+                    swatches += `
+                        <button 
+                            onclick="selectedProductVariantOpts['Color']='${color}'; renderCurrentView();"
+                            class="px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${isSelected ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400' : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:bg-gray-50'}"
+                        >
+                            ${color}
+                        </button>
+                    `;
+                });
+            }
+
+            // Specs table rows
+            let specRows = "";
+            Object.entries(prod.specs).forEach(([k, v]) => {
+                specRows += `
+                    <tr class="border-b border-gray-100 dark:border-gray-800 last:border-b-0 text-xs md:text-sm">
+                        <td class="py-3 px-4 font-bold text-gray-500 dark:text-gray-400 w-1/3">${k}</td>
+                        <td class="py-3 px-4 font-semibold text-gray-900 dark:text-white">${v}</td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    
+                    <!-- Top Breadcrumb navigation wrapper -->
+                    <div class="mb-6 flex items-center gap-2 text-xs text-gray-400 font-bold">
+                        <span onclick="changeView('home')" class="cursor-pointer hover:text-brand-500">Home</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        <span onclick="changeView('shop')" class="cursor-pointer hover:text-brand-500">Catalog</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        <span class="text-gray-800 dark:text-gray-200 truncate max-w-[150px]">${prod.name}</span>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-900 rounded-3xl p-6 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        
+                        <!-- Left Media gallery section -->
+                        <div class="space-y-4">
+                            <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-850">
+                                <img src="${prod.images[activeProductGalleryIndex]}" alt="${prod.name}" class="w-full h-full object-cover" />
+                                ${discountPercent > 0 ? `<span class="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg z-10">Save ${discountPercent}%</span>` : ''}
+                            </div>
+                            <div class="flex gap-3 overflow-x-auto pb-2">
+                                ${thumbs}
+                            </div>
+                        </div>
+
+                        <!-- Right Info specs and order section -->
+                        <div class="space-y-6">
+                            <div>
+                                <span class="text-[10px] text-brand-600 dark:text-brand-400 font-black uppercase tracking-widest">${prod.brand}</span>
+                                <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 dark:text-white mt-1 leading-snug">${prod.name}</h1>
+                                
+                                <div class="flex items-center gap-4 mt-3 pb-4 border-b border-gray-100 dark:border-gray-800">
+                                    <div class="flex items-center gap-0.5 text-yellow-500">
+                                        <i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i>
+                                        <span class="text-xs font-bold pl-1 text-gray-800 dark:text-gray-200">${prod.rating}</span>
+                                    </div>
+                                    <span class="text-gray-300">|</span>
+                                    <span class="text-xs text-gray-400 font-bold">${prod.reviews} Verified Buyer Reviews</span>
+                                </div>
+                            </div>
+
+                            <!-- Pricing -->
+                            <div>
+                                <div class="flex items-baseline gap-3">
+                                    <span class="text-3xl font-black text-brand-600">${prod.price} MAD</span>
+                                    ${prod.oldPrice ? `<span class="text-sm text-gray-400 line-through font-bold">${prod.oldPrice} MAD</span>` : ''}
+                                </div>
+                                <div class="mt-2 flex items-center gap-2">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded ${prod.stock === 'In Stock' ? 'bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400' : 'bg-red-100 text-red-700'}">
+                                        ${prod.stock} (${prod.stockQty} items left)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs md:text-sm text-gray-500 leading-relaxed">${prod.description}</p>
+
+                            <!-- Custom Variants Selecting -->
+                            ${swatches !== "" ? `
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Choose Color Variant</label>
+                                    <div class="flex gap-2">
+                                        ${swatches}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <!-- Dynamic Buttons actions -->
+                            <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                                <button 
+                                    onclick="handleAddToCart(${prod.id}, 1, selectedProductVariantOpts)"
+                                    ${isOutOfStock ? 'disabled' : ''}
+                                    class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-500/20 transition-all ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}"
+                                >
+                                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                    Add to Cart
+                                </button>
+                                <button 
+                                    onclick="quickWhatsAppMessage(${prod.id})"
+                                    ${isOutOfStock ? 'disabled' : ''}
+                                    class="flex-1 bg-[#25D366] hover:bg-[#1ebd5a] text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-green-500/10"
+                                >
+                                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                                    Direct WhatsApp Buy
+                                </button>
+                            </div>
+
+                            <!-- Specs matrix section -->
+                            <div class="pt-6 border-t border-gray-100 dark:border-gray-800">
+                                <h3 class="font-bold text-sm uppercase tracking-wider text-gray-400 mb-4">Specs Sheet</h3>
+                                <div class="border border-gray-100 dark:border-gray-800 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-850">
+                                    <table class="w-full text-left border-collapse">
+                                        <tbody>
+                                            ${specRows}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 4: CART VIEW PAGE ---
+        function getCartMarkup() {
+            if (cart.length === 0) {
+                return `
+                    <div class="container mx-auto px-4 py-20 flex flex-col items-center justify-center text-center animate-fade-in">
+                        <div class="w-20 h-20 bg-gray-100 dark:bg-gray-900 rounded-full flex items-center justify-center text-gray-400 mb-6">
+                            <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-black mb-2" data-localize="cart-title">Your Cart is Empty</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mb-6">You have no physical electronics in your cart bag. Navigate our catalog to order items.</p>
+                        <button onclick="changeView('shop')" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-xs hover:bg-brand-700 transition-all">Go to Shop</button>
+                    </div>
+                `;
+            }
+
+            let cartRows = "";
+            let subtotalPrice = 0;
+
+            cart.forEach((item, index) => {
+                const totalItemPrice = item.price * item.quantity;
+                subtotalPrice += totalItemPrice;
+                let optString = "";
+                if (item.selectedOptions && Object.keys(item.selectedOptions).length > 0) {
+                    optString = `<p class="text-[10px] text-gray-400 font-semibold mt-0.5">${Object.entries(item.selectedOptions).map(([k,v]) => `${k}: ${v}`).join(', ')}</p>`;
+                }
+
+                cartRows += `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800 last:border-b-0 gap-4">
+                        <div class="flex gap-4 items-center">
+                            <img src="${item.images[0]}" alt="" class="w-16 h-16 rounded-xl object-cover border dark:border-gray-800" />
+                            <div>
+                                <span class="text-[9px] text-brand-600 font-bold uppercase">${item.brand}</span>
+                                <h4 class="font-extrabold text-sm text-gray-900 dark:text-white">${item.name}</h4>
+                                ${optString}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-6">
+                            <div class="text-right">
+                                <span class="block text-xs text-gray-400">Price</span>
+                                <span class="text-sm font-black">${item.price} MAD</span>
+                            </div>
+
+                            <div class="flex items-center border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-850">
+                                <button onclick="changeCartQty(${index}, -1)" class="p-1.5 text-gray-500 hover:text-brand-500"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                                <span class="w-6 text-center text-xs font-black">${item.quantity}</span>
+                                <button onclick="changeCartQty(${index}, 1)" class="p-1.5 text-gray-500 hover:text-brand-500"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                            </div>
+
+                            <div class="text-right">
+                                <span class="block text-xs text-gray-400">Total</span>
+                                <span class="text-sm font-black text-brand-600">${totalItemPrice} MAD</span>
+                            </div>
+
+                            <button onclick="deleteCartItem(${index})" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white mb-8" data-localize="cart-title">Shopping Cart</h1>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden divide-y divide-gray-100 dark:divide-gray-800">
+                                ${cartRows}
+                            </div>
+                        </div>
+
+                        <!-- Summary card -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6 rounded-2xl space-y-6">
+                                <h3 class="font-extrabold text-lg text-gray-900 dark:text-white" data-localize="cart-total">Order Total</h3>
+                                
+                                <div class="space-y-3 pb-4 border-b border-gray-100 dark:border-gray-800">
+                                    <div class="flex justify-between text-xs text-gray-500">
+                                        <span>Subtotal Price</span>
+                                        <span class="font-bold text-gray-800 dark:text-gray-200">${subtotalPrice} MAD</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-gray-500">
+                                        <span>Delivery Morocco</span>
+                                        <span class="text-green-500 font-bold">Free COD / Calculated</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-bold">Total Order Price</span>
+                                    <span class="text-xl font-black text-brand-600">${subtotalPrice} MAD</span>
+                                </div>
+
+                                <button onclick="openWhatsAppCheckout()" class="w-full bg-[#25D366] hover:bg-[#1ebd5a] text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all">
+                                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                                    Checkout via WhatsApp Order
+                                </button>
+                                <button onclick="changeView('shop')" class="w-full py-2 rounded-xl text-xs font-bold border border-gray-100 dark:border-gray-800 hover:bg-gray-50 transition-all">Continue Shopping</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 5: WISHLIST VIEW PAGE ---
+        function getWishlistMarkup() {
+            if (wishlist.length === 0) {
+                return `
+                    <div class="container mx-auto px-4 py-20 flex flex-col items-center justify-center text-center animate-fade-in">
+                        <div class="w-20 h-20 bg-gray-100 dark:bg-gray-900 rounded-full flex items-center justify-center text-gray-400 mb-6">
+                            <i data-lucide="heart" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-black mb-2" data-localize="wishlist-title">Saved Favorites</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mb-6" data-localize="wishlist-empty">You have no items in your saved list.</p>
+                        <button onclick="changeView('shop')" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-xs hover:bg-brand-700 transition-all">Discover Electronics</button>
+                    </div>
+                `;
+            }
+
+            let cardsGrid = "";
+            wishlist.forEach(item => {
+                cardsGrid += getProductCardHTML(item);
+            });
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white mb-8" data-localize="wishlist-title">Saved Favorites</h1>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        ${cardsGrid}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 6: COMPARISON PAGE ---
+        function getCompareMarkup() {
+            if (compareList.length === 0) {
+                return `
+                    <div class="container mx-auto px-4 py-20 flex flex-col items-center justify-center text-center animate-fade-in">
+                        <div class="w-20 h-20 bg-gray-100 dark:bg-gray-900 rounded-full flex items-center justify-center text-gray-400 mb-6">
+                            <i data-lucide="git-compare" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-black mb-2" data-localize="compare-title">Product Comparison</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mb-6">No products selected for comparison. Add up to 3 models from our catalog using the compare icons.</p>
+                        <button onclick="changeView('shop')" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-xs hover:bg-brand-700 transition-all">Go to Shop</button>
+                    </div>
+                `;
+            }
+
+            // gather all unique specs fields for rows
+            const allSpecsKeys = new Set();
+            compareList.forEach(prod => {
+                Object.keys(prod.specs).forEach(key => allSpecsKeys.add(key));
+            });
+
+            // generate compare headers row
+            let headersHTML = "";
+            let imgHTML = "";
+            let pricingHTML = "";
+            let actionHTML = "";
+            
+            compareList.forEach(prod => {
+                headersHTML += `
+                    <th class="py-4 px-4 font-extrabold text-sm text-center border-r border-gray-100 dark:border-gray-800 w-1/4">
+                        <div class="flex justify-between items-start">
+                            <span class="text-gray-900 dark:text-white block truncate max-w-[120px]">${prod.name}</span>
+                            <button onclick="handleToggleCompare(${prod.id})" class="text-red-500 hover:text-red-700"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </th>
+                `;
+                imgHTML += `
+                    <td class="py-4 px-4 border-r border-gray-100 dark:border-gray-800">
+                        <div class="w-24 h-24 mx-auto rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-800">
+                            <img src="${prod.images[0]}" class="w-full h-full object-cover" />
+                        </div>
+                    </td>
+                `;
+                pricingHTML += `
+                    <td class="py-4 px-4 font-black text-brand-600 text-center border-r border-gray-100 dark:border-gray-800">
+                        ${prod.price} MAD
+                    </td>
+                `;
+                actionHTML += `
+                    <td class="py-4 px-4 text-center border-r border-gray-100 dark:border-gray-800">
+                        <button onclick="handleAddToCart(${prod.id})" class="bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition-all">Add to Cart</button>
+                    </td>
+                `;
+            });
+
+            // Specs field rows comparison
+            let specTableRows = "";
+            allSpecsKeys.forEach(specKey => {
+                let columns = "";
+                compareList.forEach(prod => {
+                    const val = prod.specs[specKey] || "-";
+                    columns += `<td class="py-3 px-4 text-xs font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-100 dark:border-gray-800">${val}</td>`;
+                });
+                specTableRows += `
+                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                        <td class="py-3 px-4 font-bold text-xs text-gray-400 uppercase tracking-wider bg-gray-50 dark:bg-gray-850">${specKey}</td>
+                        ${columns}
+                    </tr>
+                `;
+            });
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white" data-localize="compare-title">Product Comparison</h1>
+                        <p class="text-xs text-gray-400 mt-1" data-localize="compare-subtitle">Evaluate features of different products side-by-side</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full table-fixed border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 dark:bg-gray-850 border-b border-gray-100 dark:border-gray-800">
+                                        <th class="py-4 px-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider w-1/4">Device Information</th>
+                                        ${headersHTML}
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-4 px-4 font-bold text-xs text-gray-400 bg-gray-50 dark:bg-gray-850">Preview</td>
+                                        ${imgHTML}
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-4 px-4 font-bold text-xs text-gray-400 bg-gray-50 dark:bg-gray-850">Pricing</td>
+                                        ${pricingHTML}
+                                    </tr>
+                                    ${specTableRows}
+                                    <tr>
+                                        <td class="py-4 px-4 font-bold text-xs text-gray-400 bg-gray-50 dark:bg-gray-850">Action</td>
+                                        ${actionHTML}
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VIEW 7: MOCK ADMIN INVENTORY CONTROLS ---
+        function getAdminMarkup() {
+            const totalInventoryValue = PRODUCTS.reduce((sum, item) => sum + ((item.price || 0) * (item.stockQty || 0)), 0);
+            const totalProducts = PRODUCTS.length;
+            const totalUnitsInStock = PRODUCTS.reduce((sum, item) => sum + (item.stockQty > 0 ? item.stockQty : 0), 0);
+            const lowStockCount = PRODUCTS.filter(item => item.stockQty > 0 && item.stockQty < 5).length;
+            const outOfStockCount = PRODUCTS.filter(item => item.stockQty === 0).length;
+            const averagePrice = totalProducts ? Math.round(PRODUCTS.reduce((sum, item) => sum + (item.price || 0), 0) / totalProducts) : 0;
+
+            // Dynamic generation of existing items rows
+            let rows = "";
+            PRODUCTS.forEach(item => {
+                rows += `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-850/50 transition-colors text-xs md:text-sm">
+                        <td class="px-6 py-4 flex items-center gap-3 font-semibold">
+                            <img src="${item.images[0]}" alt="" class="w-8 h-8 rounded object-cover" />
+                            <span class="truncate max-w-[150px] font-bold">${item.name}</span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-500 font-semibold">${item.category}</td>
+                        <td class="px-6 py-4 font-extrabold text-brand-600">${item.price} MAD</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.stock === 'In Stock' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                ${item.stock} (${item.stockQty} items)
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button onclick="showAdminProductForm(${item.id})" class="text-brand-600 hover:underline font-bold">Edit</button>
+                            <button onclick="triggerAdminDelete(${item.id})" class="text-red-500 hover:underline font-bold">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <div class="container mx-auto px-4 py-8 animate-fade-in">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white" data-localize="admin-title">Store Admin Panel</h1>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Simulated real-time workspace for Electro BENADDI stock</p>
+                        </div>
+                        <button onclick="showAdminProductForm()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow inline-flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add New SKU
+                        </button>
+                    </div>
+
+                    <!-- Add product form overlay / section -->
+                    <div id="admin-add-product-container" class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6 rounded-3xl mb-8 shadow-sm hidden">
+                        <h3 class="font-extrabold text-lg text-gray-900 dark:text-white mb-4">Add Electronics SKU</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Product Name</label>
+                                <input type="text" id="add-prod-name" placeholder="e.g. Redmi Buds 6 Lite" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Brand Name</label>
+                                <input type="text" id="add-prod-brand" placeholder="e.g. Xiaomi" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Category</label>
+                                <select id="add-prod-category" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700">
+                                    <option value="Smartphones">Smartphones</option>
+                                    <option value="Earbuds">Earbuds</option>
+                                    <option value="Smart Watches">Smart Watches</option>
+                                    <option value="Bluetooth Speakers">Bluetooth Speakers</option>
+                                    <option value="Fast Chargers">Fast Chargers</option>
+                                    <option value="Power Banks">Power Banks</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Pricing (MAD)</label>
+                                <input type="number" id="add-prod-price" placeholder="e.g. 249" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Image URL</label>
+                                <input type="text" id="add-prod-image" placeholder="HTTPS image URL" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Stock Quantity</label>
+                                <input type="number" id="add-prod-stock" placeholder="e.g. 20" class="w-full bg-gray-50 dark:bg-gray-800 rounded-lg p-2.5 text-xs outline-none focus:ring-1 focus:ring-brand-500 border border-transparent dark:border-gray-700" />
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="saveAdminProduct()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-lg text-xs font-bold">Save SKU</button>
+                            <button onclick="hideAdminProductForm()" class="bg-gray-100 dark:bg-gray-850 hover:bg-gray-200 text-gray-600 dark:text-gray-300 px-5 py-2 rounded-lg text-xs font-bold">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Metrics cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-4">
+                            <div class="p-3 bg-green-50 dark:bg-green-950/40 text-green-600 rounded-xl"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Total Inventory Value</span>
+                                <h3 class="text-lg font-black mt-0.5">${totalInventoryValue} MAD</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-4">
+                            <div class="p-3 bg-blue-50 dark:bg-blue-950/40 text-brand-600 rounded-xl"><i data-lucide="box" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Units in Stock</span>
+                                <h3 class="text-lg font-black mt-0.5">${totalUnitsInStock} Units</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-4">
+                            <div class="p-3 bg-purple-50 dark:bg-purple-950/40 text-purple-600 rounded-xl"><i data-lucide="package" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Live Catalog Items</span>
+                                <h3 class="text-lg font-black mt-0.5">${totalProducts} SKUs</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-4">
+                            <div class="p-3 bg-yellow-50 dark:bg-yellow-950/40 text-yellow-600 rounded-xl"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Low Stock Alerts</span>
+                                <h3 class="text-lg font-black mt-0.5">${lowStockCount} Items</h3>
+                                <p class="text-[10px] text-gray-400 mt-1">${outOfStockCount} out of stock</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Table -->
+                    <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                        <div class="p-6 border-b border-gray-100 dark:border-gray-800">
+                            <h3 class="font-extrabold text-lg text-gray-900 dark:text-white">Active Product Matrix</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-gray-50 dark:bg-gray-850 text-[11px] font-bold text-gray-400 uppercase">
+                                    <tr>
+                                        <th class="px-6 py-4">Product</th>
+                                        <th class="px-6 py-4">Category</th>
+                                        <th class="px-6 py-4">Price</th>
+                                        <th class="px-6 py-4">Stock</th>
+                                        <th class="px-6 py-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                                    ${rows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        // --- ADMIN FUNCTIONS ---
+        function showAdminProductForm(editProductId = null) {
+            const container = document.getElementById('admin-add-product-container');
+            adminEditingProductId = editProductId;
+
+            if (editProductId !== null) {
+                const prod = PRODUCTS.find(p => p.id === editProductId);
+                if (prod) {
+                    document.getElementById('add-prod-name').value = prod.name;
+                    document.getElementById('add-prod-brand').value = prod.brand;
+                    document.getElementById('add-prod-category').value = prod.category;
+                    document.getElementById('add-prod-price').value = prod.price;
+                    document.getElementById('add-prod-image').value = prod.images[0] || "";
+                    document.getElementById('add-prod-stock').value = prod.stockQty;
+                }
+            } else {
+                clearAdminForm();
+            }
+
+            container.classList.remove('hidden');
+        }
+
+        function hideAdminProductForm() {
+            const container = document.getElementById('admin-add-product-container');
+            container.classList.add('hidden');
+            adminEditingProductId = null;
+            clearAdminForm();
+        }
+
+        function clearAdminForm() {
+            document.getElementById('add-prod-name').value = "";
+            document.getElementById('add-prod-brand').value = "";
+            document.getElementById('add-prod-category').value = "Smartphones";
+            document.getElementById('add-prod-price').value = "";
+            document.getElementById('add-prod-image').value = "";
+            document.getElementById('add-prod-stock').value = "";
+        }
+
+        function saveAdminProduct() {
+            const name = document.getElementById('add-prod-name').value.trim();
+            const brand = document.getElementById('add-prod-brand').value.trim();
+            const category = document.getElementById('add-prod-category').value;
+            const price = parseFloat(document.getElementById('add-prod-price').value);
+            const image = document.getElementById('add-prod-image').value.trim() || "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=500&q=80";
+            const stockQty = parseInt(document.getElementById('add-prod-stock').value) || 0;
+
+            if (name === "" || brand === "" || isNaN(price)) {
+                showNotification("Please complete all necessary fields.", "error");
+                return;
+            }
+
+            const stockStatus = stockQty > 5 ? "In Stock" : (stockQty > 0 ? "Low Stock" : "Out of Stock");
+
+            if (adminEditingProductId !== null) {
+                const index = PRODUCTS.findIndex(p => p.id === adminEditingProductId);
+                if (index > -1) {
+                    PRODUCTS[index] = {
+                        ...PRODUCTS[index],
+                        name,
+                        brand,
+                        category,
+                        price,
+                        images: [image],
+                        stock: stockStatus,
+                        stockQty,
+                        description: PRODUCTS[index].description || "Updated product catalog entry.",
+                        specs: { ...PRODUCTS[index].specs, Brand: brand }
+                    };
+                    showNotification("SKU updated successfully!");
+                }
+            } else {
+                const newProductObj = {
+                    id: PRODUCTS.length ? Math.max(...PRODUCTS.map(p => p.id)) + 1 : 1,
+                    name,
+                    brand,
+                    category,
+                    price,
+                    oldPrice: null,
+                    images: [image],
+                    rating: 5.0,
+                    reviews: 1,
+                    stock: stockStatus,
+                    stockQty,
+                    badges: ["New Arrival"],
+                    description: "Newly registered high-tech premium physical device directly cataloged by the administrator for immediate sales.",
+                    specs: { "Brand": brand, "Warranty": "12 Months" }
+                };
+                PRODUCTS.push(newProductObj);
+                showNotification("SKU saved and cataloged successfully!");
+            }
+
+            hideAdminProductForm();
+            renderCurrentView();
+        }
+
+        function triggerAdminDelete(id) {
+            const index = PRODUCTS.findIndex(p => p.id === id);
+            if (index > -1) {
+                PRODUCTS.splice(index, 1);
+                showNotification("Product listing deleted from memory database.", "info");
+                renderCurrentView();
+            }
+        }
+
+        function triggerAdminEdit(id) {
+            showNotification(`Edit product mode for ID ${id} is simulated. Variables updated on the console.`, "info");
+        }
+
+        function requestAdminAccess() {
+            document.getElementById('admin-passkey-input').value = "";
+            document.getElementById('admin-access-modal').classList.remove('hidden');
+        }
+
+        function hideAdminAccessModal() {
+            document.getElementById('admin-access-modal').classList.add('hidden');
+        }
+
+        function verifyAdminAccess() {
+            const enteredKey = document.getElementById('admin-passkey-input').value.trim();
+            if (enteredKey === ADMIN_PASSKEY) {
+                hideAdminAccessModal();
+                changeView('admin');
+                showNotification('Admin access granted.', 'success');
+            } else {
+                showNotification('Invalid passkey. Please try again.', 'error');
+            }
+        }
+
+        // --- INIT ENVIRONMENT ---
+       window.addEventListener('load', async () => {
+
+    await loadProductsFromSupabase();
+
+    initFooterCategories();
+
+    changeView('home');
+
+});
+    </script>
+</body>
+</html>

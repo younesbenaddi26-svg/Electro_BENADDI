@@ -1,0 +1,22 @@
+{
+  "name": "Electro BENADDI",
+  "short_name": "BENADDI",
+  "description": "Premium electronics store Morocco with fast WhatsApp ordering.",
+  "scope": "/",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1d4ed8",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
